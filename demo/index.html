@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fonts that do maths: Helvetica vs Hisaab vs SmartMath</title>
+<link rel="icon" href="../docs/logo.svg">
+<style>
+  @font-face { font-family: "Hisaab"; src: url(../hisaab/Hisaab.ttf) format("truetype"); }
+  @font-face { font-family: "SmartMath"; src: url(../smartmath/SmartMathFont.ttf) format("truetype"); }
+  :root { --paper: #f6f4ef; --card: #fffdf9; --ink: #1c1b19; --mute: #8b867c; --line: #e4dfd4; --acc: #0b7a55; --ans-bg: #e3f3ec; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink); font-family: "SmartMath", system-ui, sans-serif;
+         display: flex; justify-content: center; padding: 30px 20px 26px; }
+  .wrap { width: min(1080px, 100%); display: flex; flex-direction: column; gap: 16px; }
+  header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 30px; font-weight: 400; letter-spacing: -.02em; }
+  h1 b { font-weight: 400; color: var(--acc); }
+  .seg { margin-left: auto; display: flex; background: #ebe7de; border-radius: 12px; padding: 3px; }
+  .seg button { font: 15px "SmartMath", system-ui; border: 0; background: none; padding: 9px 16px; border-radius: 10px; color: var(--mute); cursor: pointer; }
+  .seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.09); }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+          box-shadow: 0 18px 40px -30px rgba(60,50,30,.4); }
+  .bar { display: flex; align-items: center; gap: 7px; padding: 13px 18px; border-bottom: 1px solid var(--line); }
+  .bar i { width: 11px; height: 11px; border-radius: 50%; background: #e6e0d4; }
+  .bar span { margin-left: 10px; font-size: 14px; color: var(--mute); }
+  .bar .font { margin-left: auto; font-size: 14px; color: var(--ink); }
+  .editor { position: relative; height: 400px; }
+  .editor textarea, .editor pre { position: absolute; inset: 0; margin: 0; padding: 24px 30px; border: 0; outline: 0;
+        font-size: 38px; line-height: 1.55; white-space: pre; overflow: auto; tab-size: 4; }
+  .editor textarea { z-index: 2; background: transparent; color: transparent; caret-color: var(--ink); resize: none; }
+  .editor textarea::selection { background: rgba(11,122,85,.18); }
+  .editor pre { z-index: 1; pointer-events: none; color: var(--ink); overflow: hidden; }
+  .editor pre .ans { color: var(--acc); background: var(--ans-bg); border-radius: 8px; padding: 0 .12em; margin-left: .04em; }
+  .editor pre .add { animation: pop .28s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(4px); } }
+  /* Hisaab draws its answer itself, so the pill goes under it and a tint on top turns the black digits green */
+  .editor .hl { position: absolute; border-radius: 8px; pointer-events: none; }
+  .editor .hl.under { background: var(--ans-bg); z-index: 0; }
+  .editor .hl.tint { background: var(--acc); mix-blend-mode: lighten; z-index: 3; }
+  .f-helvetica { font-family: "Helvetica", Arial, sans-serif; }
+  .f-hisaab { font-family: "Hisaab"; }
+  .f-smartmath { font-family: "SmartMath"; }
+
+  .truth { background: #ebe6db; border-top: 1px solid var(--line); padding: 12px 18px 14px; }
+  .truth small, .facts small { display: block; color: var(--mute); font-size: 12px; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 7px; }
+  #raw { font: 17px ui-monospace, SFMono-Regular, monospace; white-space: pre-wrap; word-break: break-all; min-height: 1.4em; }
+  #raw .c { background: #fff; border: 1px solid #d6cfbf; border-radius: 4px; padding: 0 3px; margin: 0 1px; }
+
+  .try { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .try small { color: var(--mute); font-size: 14px; margin-right: 4px; }
+  .try button { font: 15px "SmartMath", system-ui; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+                padding: 8px 13px; border-radius: 999px; cursor: pointer; }
+  .try button:hover { border-color: var(--acc); color: var(--acc); }
+  .try .clear { margin-left: auto; color: var(--mute); }
+
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .facts div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .facts b { font-weight: 400; font-size: 19px; line-height: 1.35; }
+  body.rec .try, body.rec .facts { display: none; }
+  @media (max-width: 760px) { .facts { grid-template-columns: 1fr; } .editor textarea, .editor pre { font-size: 26px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Fonts that do <b>maths</b></h1>
+    <div class="seg" role="group" aria-label="Font">
+      <button data-f="helvetica">Helvetica</button>
+      <button data-f="hisaab">Hisaab</button>
+      <button data-f="smartmath">SmartMath</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="bar"><i></i><i></i><i></i><span>notes.txt</span><span class="font" id="fontName"></span></div>
+    <div class="editor">
+      <div id="marks"></div>
+      <pre id="view" aria-hidden="true"></pre>
+      <textarea id="pad" wrap="off" spellcheck="false" autocomplete="off" aria-label="Notes"></textarea>
+    </div>
+    <div class="truth"><small>What the text really contains</small><div id="raw"></div></div>
+  </div>
+
+  <div class="try" id="try"><small>Try</small></div>
+
+  <div class="facts">
+    <div><small>How it calculates</small><b id="fHow"></b></div>
+    <div><small>Understands</small><b id="fKnows"></b></div>
+    <div><small>Works in</small><b id="fWhere"></b></div>
+  </div>
+</div>
+
+<script type="module">
+import { loadWasmFont } from "./host.js";
+
+const FONTS = {
+  helvetica: { name: "Helvetica", how: "It doesn't. A normal font only draws letters.",
+               knows: "Nothing", where: "Everywhere, but no answers" },
+  hisaab: { name: "Hisaab.ttf", how: "OpenType rules inside the font: + − × digit by digit with carry, ÷ from a table",
+            knows: "Numbers: + − × up to 12 digits, ÷ for 0–99", where: "Any webpage in Chrome, Edge, Firefox; Mac apps. No JavaScript, works offline" },
+  smartmath: { name: "SmartMathFont.ttf", how: "A Rust program (Wasm) stored inside the font file",
+               knows: "Numbers and English: three plus five, 10 km to miles, 100 usd to inr", where: "Only with a Wasm text engine. Browsers skip it, so this page runs the font's code in JavaScript" },
+};
+const pad = document.getElementById("pad"), view = document.getElementById("view"), raw = document.getElementById("raw");
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+let mode = "helvetica", smart = null, lastAdd = [];
+
+smart = await loadWasmFont(new Uint8Array(await (await fetch("../smartmath/SmartMathFont.ttf")).arrayBuffer()));
+await document.fonts.load('38px "Hisaab"'); await document.fonts.load('38px "SmartMath"');
+
+function render() {
+  const lines = pad.value.split("\n");
+  // SmartMath: its Wasm code decides what is drawn; Helvetica and Hisaab: the browser draws the text as it is
+  const adds = lines.map(l => mode === "smartmath" && l.endsWith("=") ? smart.shape(l).added : "");
+  view.innerHTML = lines.map((l, i) => esc(l) + (adds[i] ? `<span class="ans${adds[i] !== lastAdd[i] ? " add" : ""}">${esc(adds[i])}</span>` : "")).join("\n") + "\n";
+  lastAdd = adds;
+  markHisaab(lines);
+  raw.innerHTML = [...pad.value].map(c => c === "\n" ? "<br>" : `<span class="c">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("");
+}
+// Hisaab: the answer is part of the drawn line, so find it by width: line in Hisaab minus the same line in plain Outfit
+const ctx = document.createElement("canvas").getContext("2d");
+function markHisaab(lines) {
+  const box = document.getElementById("marks");
+  box.innerHTML = "";
+  if (mode !== "hisaab") return;
+  const cs = getComputedStyle(view), size = cs.fontSize, lh = parseFloat(cs.lineHeight), padL = parseFloat(cs.paddingLeft), padT = parseFloat(cs.paddingTop);
+  const width = (txt, fam) => { ctx.font = `${size} ${fam}`; return ctx.measureText(txt).width; };
+  lines.forEach((l, i) => {
+    if (!l.endsWith("=")) return;
+    const a = width(l, "SmartMath"), b = width(l, "Hisaab");
+    if (b - a < 2) return;  // the font wrote no answer
+    const px = parseFloat(size) * 0.12;
+    for (const kind of ["under", "tint"]) {
+      const d = document.createElement("div");
+      d.className = "hl " + kind;
+      Object.assign(d.style, { left: `${padL + a - px * 0.3 - pad.scrollLeft}px`, width: `${b - a + px * 0.9}px`,
+                               top: `${padT + i * lh + lh * 0.12 - pad.scrollTop}px`, height: `${lh * 0.76}px` });
+      box.append(d);
+    }
+  });
+}
+
+function setFont(f) {
+  if (f === mode && view.className) return;
+  mode = f; lastAdd = [];
+  for (const el of [pad, view]) el.className = "f-" + f;
+  document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("on", b.dataset.f === f));
+  const d = FONTS[f];
+  document.getElementById("fontName").textContent = "font: " + d.name;
+  document.getElementById("fHow").textContent = d.how;
+  document.getElementById("fKnows").textContent = d.knows;
+  document.getElementById("fWhere").textContent = d.where;
+  showExamples(f);
+  render();
+}
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { setFont(b.dataset.f); pad.focus(); });
+pad.addEventListener("input", render);
+pad.addEventListener("scroll", () => { view.scrollTop = pad.scrollTop; view.scrollLeft = pad.scrollLeft; markHisaab(pad.value.split("\n")); });
+
+const NUMBERS = ["25+17=", "1250+1=", "100-999=", "987654321+123456789=", "123456789×987654321=", "10÷3=", "7÷0="];
+const EXAMPLES = {
+  helvetica: NUMBERS, hisaab: NUMBERS,
+  // a bare angle is radians (cos(pi)); add "degrees" or ° for degrees
+  smartmath: ["three plus five=", "pi=", "cos(pi)=", "cos 60 degrees=", "sin(30°)=", "tan 45 degrees=", "2*pi*7=", "square root of 144=", "5!=",
+              "15% of 2400=", "100 usd to inr=", "37 c to f=", "5 kg to lbs=", "twenty-one times four="],
+};
+function showExamples(f) {
+  const tryBox = document.getElementById("try");
+  tryBox.innerHTML = "<small>Try</small>";
+  for (const ex of EXAMPLES[f]) {
+    const b = document.createElement("button");
+    b.textContent = ex;
+    b.onclick = () => { pad.value += (pad.value && !pad.value.endsWith("\n") ? "\n" : "") + ex; render(); pad.focus(); };
+    tryBox.append(b);
+  }
+  const clr = document.createElement("button");
+  clr.className = "clear"; clr.textContent = "Clear";
+  clr.onclick = () => { pad.value = ""; render(); pad.focus(); };
+  tryBox.append(clr);
+}
+
+// Tour (#tour): same lines in each font. Time-based, so a slow frame rate keeps the timing.
+const PLAN = [["helvetica", "25+17="], ["helvetica", "\n123456789×987654321="], ["pause", 1.4],
+              ["hisaab", ""], ["pause", 2.2], ["hisaab", "\nthree plus five="], ["pause", 1.6],
+              ["smartmath", ""], ["pause", 1.8], ["smartmath", "\n100 usd to inr="], ["pause", 2]];
+const PER_KEY = 0.1;
+const steps = []; let t = 0.4, text = "";
+for (const [f, s] of PLAN) {
+  if (f === "pause") { t += s; continue; }
+  steps.push([t, text, f]);
+  for (const ch of s) { text += ch; t += PER_KEY; steps.push([t, text, f]); }
+  t += 0.6;
+}
+const TOUR_LEN = t;
+let start = null, frozen = null;
+function frame(sec) {
+  let s = ["", "", "helvetica"];
+  for (const st of steps) if (st[0] <= sec) s = st;
+  if (s[2] !== mode) setFont(s[2]);
+  if (pad.value !== s[1]) { pad.value = s[1]; render(); }
+}
+function run(now) { if (frozen !== null) return; const sec = (now - start) / 1000; frame(sec); if (sec < TOUR_LEN) requestAnimationFrame(run); }
+const play = () => { frozen = null; start = performance.now(); requestAnimationFrame(run); };
+window.__x = { freeze: sec => { frozen = sec; frame(sec); }, play, len: TOUR_LEN };
+
+if (location.hash.includes("rec")) document.body.classList.add("rec");
+const first = ["hisaab", "smartmath"].find(f => location.hash.includes(f)) || "helvetica";
+setFont(first);
+if (location.hash.includes("tour")) play(); else { pad.value = "25+17=\nthree plus five="; render(); }
+</script>
+</body>
+</html>

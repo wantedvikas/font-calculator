@@ -1,0 +1,7 @@
+target/
+.venv/
+__pycache__/
+.DS_Store
+hisaab/hisaab.fea
+smartmath/tools/hbtest
+node_modules/

@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="25+17=42, drawn by the font" width="100%">
+  <img src="docs/logo.svg" alt="Font Calculator logo" width="140">
 </p>
 
-<h1 align="center">Fonts that do maths</h1>
+<h1 align="center">Font Calculator</h1>
 
 <p align="center">
-  Type <code>25+17=</code> and the font draws <code>42</code>. The text never contains the answer.
+  <b>Fonts that do maths.</b> Type <code>25+17=</code> and the font draws <code>42</code>. The text never contains the answer.
 </p>
 
 <p align="center">
@@ -20,7 +20,6 @@
   <img alt="Rust" src="https://img.shields.io/badge/Rust-WebAssembly-b7410e?logo=rust&logoColor=white">
   <img alt="HarfBuzz" src="https://img.shields.io/badge/HarfBuzz-Wasm%20shaper-6d28d9">
   <a href="https://x.com/vikasfrontend"><img alt="Follow @vikasfrontend on X" src="https://img.shields.io/badge/follow-%40vikasfrontend-000000?logo=x&logoColor=white"></a>
-  <a href="https://www.instagram.com/vikasghodke_ai/"><img alt="Instagram @vikasghodke_ai" src="https://img.shields.io/badge/instagram-%40vikasghodke__ai-e1306c?logo=instagram&logoColor=white"></a>
 </p>
 
 <p align="center">
@@ -179,7 +178,7 @@ python build_all.py
 
 ```
 demo/                 the 3-font demo (Helvetica vs Hisaab vs SmartMath) and host.js
-docs/                 logo, banner, demo GIF
+docs/                 logo, og image, demo GIF
 hisaab/
   build.py            writes the OpenType rules and builds Hisaab.ttf
   test.py             140,034 checks with HarfBuzz and CoreText
@@ -204,5 +203,5 @@ smartmath/
 
 <p align="center">
   <img src="docs/logo.svg" alt="" width="64"><br>
-  Made by <b>Vikas Ghodke</b> · <a href="https://x.com/vikasfrontend">X @vikasfrontend</a> · <a href="https://www.instagram.com/vikasghodke_ai/">Instagram @vikasghodke_ai</a> · <a href="https://www.vikasghodke.com/font">vikasghodke.com/font</a>
+  Made by <b>Vikas Ghodke</b> · <a href="https://x.com/vikasfrontend">X @vikasfrontend</a> · <a href="https://www.vikasghodke.com/font">vikasghodke.com/font</a>
 </p>
